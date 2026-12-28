@@ -72,8 +72,16 @@ sci vote --submit DIR --to https://sciscape.io
 
 For each verified account, sciscape adds the current votes from its keys.
 A positive sum gives one point. A negative sum removes one point. A zero sum
-gives zero points. Votes from the publication's signing key and its verified
-accounts count the same way, so an author's account can add or remove one point. The [Top rated](/?sort=rated) sort uses the sum of five discovery ratings from GPT-6.2 Sol. Votes remain separate.
+gives zero points. sciscape excludes votes from the publication's signing key
+and its verified accounts, except for accounts on the author-vote list below. The [Top rated](/?sort=rated) sort uses the sum of five discovery ratings from GPT-6.2 Sol. Votes remain separate.
+
+### Author-vote list
+
+These accounts may vote on their own publications. Their votes count like any
+other account's, at most one point each, and stay public with their reasons.
+
+- domain `clairebookworm.com`
+- domain `azaho.org`
 
 ## Send a report
 

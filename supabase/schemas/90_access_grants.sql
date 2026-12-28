@@ -183,6 +183,8 @@ create policy operator_read on sciscape_private.active_blocks_cache for select t
 
 alter table sciscape_private.vote_counts_cache enable row level security;
 create policy operator_read on sciscape_private.vote_counts_cache for select to sciscape_operator using (true);
+alter table sciscape_private.author_vote_accounts enable row level security;
+create policy operator_read on sciscape_private.author_vote_accounts for select to sciscape_operator using (true);
 
 alter table sciscape_private.citation_counts_cache enable row level security;
 create policy operator_read on sciscape_private.citation_counts_cache for select to sciscape_operator using (true);

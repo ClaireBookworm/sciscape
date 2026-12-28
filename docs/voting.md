@@ -110,9 +110,13 @@ backend evidence, including accounts that subsequently associate with the key.
    Removing a hosted claim is not immediate revocation: the retained evidence
    can count until a later recheck invalidates it, consistent with publication
    identity checks. Known signed key revocations exclude votes immediately.
-2. Author votes count. Votes from the paper's signing key and its verified
-   accounts follow the same rules as any other vote; each author account still
-   contributes at most one point.
+2. Exclude same-key self-votes. For each voting account, exclude it if the
+   paper's signing key has any retained verified association to that account.
+   Changing keys or allowing author claims to expire cannot evade this rule.
+   Exception: votes cast through an account listed in
+   `sciscape_private.author_vote_accounts` count on that account's own papers.
+   Operators edit the list, call `refresh_vote_counts(null)`, and keep the
+   public list in `web/content/VOTING.md` in sync.
 3. Within each (account type, account ID) pair, sum each eligible key's current value once and take
    `sign(sum)`: +1, 0, or -1. Renewed/duplicate claims do not multiply a key.
 4. Upvotes count accounts at +1; downvotes count accounts at -1; net score is
