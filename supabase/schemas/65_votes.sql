@@ -127,18 +127,13 @@ select e.*, exists (select 1 from sciscape_private.revocations r where r.key_x =
   join sciscape_private.visible_catalog p on p.id = e.publication_id
  where not exists (select 1 from sciscape_private.blocked_signing_keys b where b.key_x = e.key_x);
 
--- Renewals do not multiply a key's opinion. Exclude author accounts by both type and ID.
+-- Renewals do not multiply a key's opinion. Author accounts count like any other account.
 create view sciscape_private.eligible_vote_accounts as
 select distinct v.publication_id, v.id as vote_id, v.key_x, c.account_type, c.account_id, v.value
   from sciscape_private.visible_votes v
   join sciscape_private.vote_claims vc on vc.vote_id = v.id
   join sciscape_private.account_claims c on c.id = vc.claim_id
-  join sciscape_private.publications p on p.id = v.publication_id
- where v.value <> 0 and not v.revoked and c.invalidated_at is null and v.key_x <> p.key_x
-   and not exists (
-     select 1 from sciscape_private.account_claims author
-      where author.key_x = p.key_x and author.account_type = c.account_type and author.account_id = c.account_id
-   );
+ where v.value <> 0 and not v.revoked and c.invalidated_at is null;
 
 create view sciscape_private.account_votes as
 select publication_id, account_type, account_id, sign(sum(value))::integer as value

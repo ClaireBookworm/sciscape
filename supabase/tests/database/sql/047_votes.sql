@@ -31,7 +31,7 @@ begin
   perform t.vote(p.id, 'voter3', -1, 1, array[c3]);
   perform t.eq((select downvotes from sciscape_catalog_v1.publications where id = p.id), 1::bigint, 'other domain downvote');
   perform t.vote(p.id, 'colleague', 1, 1, array[self_claim]);
-  perform t.eq((select upvotes from sciscape_catalog_v1.publications where id = p.id), 1::bigint, 'same-domain self-vote excluded');
+  perform t.eq((select upvotes from sciscape_catalog_v1.publications where id = p.id), 2::bigint, 'author account vote counts');
   perform t.eq(t.vote(p.id, 'voter3', -1, 2, array[c1]) #>> '{error,code}', 'no_qualifying_association', 'cannot borrow claim from other key');
   update sciscape_private.account_claims set expires_at = now() - interval '1 day' where id = c3;
   perform t.eq((select downvotes from sciscape_catalog_v1.publications where id = p.id), 1::bigint, 'ordinary expiry preserves accepted vote');
@@ -40,10 +40,10 @@ begin
   perform t.eq(t.vote(p.id, 'voter3', -1, 1, array[c3]) #>> '{error,code}', 'vote_conflict', 'withdrawal prevents replay');
   perform t.eq((select count(*) from sciscape_private.vote_events where id = first_id), 1::bigint, 'history retained');
   perform sciscape_private.record_revocation(t.revocation('voter1'), t.sig('voter1'));
-  perform t.eq((select vote_score from sciscape_catalog_v1.publications where id = p.id), -1::bigint, 'revoked opinions excluded');
+  perform t.eq((select vote_score from sciscape_catalog_v1.publications where id = p.id), 0::bigint, 'revoked opinions excluded');
   perform t.eq(t.vote(p.id, 'voter1', -1, 3, array[c1]) #>> '{error,code}', 'revoked_key', 'revoked key cannot update');
   perform sciscape_private.record_account_check_failure(t.key_x('voter2'), 'domain', 'reviewer.example');
-  perform t.eq((select vote_score from sciscape_catalog_v1.publications where id = p.id), 0::bigint, 'invalidated claim suspends contribution');
+  perform t.eq((select vote_score from sciscape_catalog_v1.publications where id = p.id), 1::bigint, 'invalidated claim suspends contribution');
   perform sciscape_private.block('key', t.key_x('voter2'), 'test', 'tests');
   perform t.eq((select count(*) from sciscape_catalog_v1.votes where key_x = t.key_x('voter2')), 0::bigint, 'blocked voter hidden');
   perform t.assert(t.denied('anon', 'select * from sciscape_private.vote_events'), 'raw tables private');
@@ -127,7 +127,7 @@ begin
   perform t.vote(p.id, 'other-provider-voter', -1, 1, array[other]);
   perform t.eq((select value from sciscape_catalog_v1.account_votes where publication_id = p.id and account_type = 'github'), 0, 'opposing GitHub keys cancel');
   perform t.add_claim('provider-author', 'huggingface', 'lab');
-  perform t.eq((select vote_score from sciscape_catalog_v1.publications where id = p.id), 0::bigint, 'exclude only the author account');
-  perform t.eq((select count(*) from sciscape_catalog_v1.account_votes where publication_id = p.id), 1::bigint, 'same handle on GitHub remains eligible');
+  perform t.eq((select vote_score from sciscape_catalog_v1.publications where id = p.id), 1::bigint, 'author account claim does not remove a vote');
+  perform t.eq((select count(*) from sciscape_catalog_v1.account_votes where publication_id = p.id), 2::bigint, 'both provider accounts remain eligible');
   perform t.assert(t.denied('anon', 'delete from sciscape_catalog_v1.account_votes'), 'public account votes read-only');
 end $$;
